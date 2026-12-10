@@ -4,9 +4,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[![ROS 2](https://shields.io)](https://ros.org)
+[![micro-ROS](https://img.shields.io/badge/micro--ROS-ROS%202-blue)](https://micro.ros.org/)
 
-[![Platform](https://shields.io)](https://st.com)
+[![Platform](https://img.shields.io/badge/Platform-STM32F411CEUx-03234B)](https://www.st.com/en/microcontrollers-microprocessors/stm32f411ce.html)
 
 ### Features
 
