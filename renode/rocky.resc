@@ -1,0 +1,2 @@
+mach create "rocky"
+machine LoadPlatformDescription $ORIGIN/stm32f411CEUx.repl

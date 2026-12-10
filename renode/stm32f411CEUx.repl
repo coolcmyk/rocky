@@ -1,0 +1,265 @@
+// Rocky: STM32F411CEUx, UFQFPN48. Requires Renode 1.17.1 and the
+// adjacent MPU6050.cs. Load with machine LoadPlatformDescription.
+// Reference: ST DS10314 (figs. 10, 14), RM0383, CMSIS stm32f411xe.h.
+// Models firmware-visible behavior. GPIO registers retain port width;
+// only bonded pins have external routes here. RCC/PLL changes do not retime
+// SysTick or the timers. WWDG, I2S extensions and full ADC/DMA behavior
+// are outside the model. Boot alias is fixed to main flash (BOOT0 low). No boot ROM image.
+using "platforms/cpus/stm32f4.repl"
+
+cpu:
+    cpuType: "cortex-m4f"
+
+flash: @ { sysbus 0x08000000; sysbus 0x00000000 }
+    size: 0x80000
+
+sram:
+    size: 0x20000
+
+bitbandSram: @ sysbus <0x22000000, +0x400000>
+
+flash_controller: @ {
+    sysbus 0x40023C00;
+    sysbus new Bus.BusMultiRegistration { address: 0x1FFFC000; size: 0x8; region: "optionBytes" }
+}
+
+// Firmware can inspect the flash size. Factory boot code, UID and OTP data
+// vary or require a dump; leave these regions unmapped.
+rom1: @none
+rom2: @none
+sysbus:
+    init:
+        Tag <0xE0042000, 0xE0042003> "DBGMCU_IDCODE (rev A)" 0x10000431
+        Tag <0x1FFF7A22, 0x1FFF7A23> "Flash size (KiB)" 0x200
+
+// Only cancel devices the included file actually declares. CCM is already unmapped.
+fsmcBank1: @none
+ethernet: @none
+can1: @none
+can2: @none
+rng: @none
+usart3: @none
+uart4: @none
+uart5: @none
+timer6: @none
+timer7: @none
+timer8: @none
+timer12: @none
+timer13: @none
+timer14: @none
+gpioPortF: @none
+gpioPortG: @none
+gpioPortI: @none
+gpioPortJ: @none
+gpioPortK: @none
+
+// 16 MHz internal oscillator at reset. Set these fixed inputs to the final
+// clocks used by your firmware when testing its post-PLL timing.
+nvic:
+    systickFrequency: 16000000
+
+timer1:
+    frequency: 16000000
+
+timer2:
+    frequency: 16000000
+
+timer3:
+    frequency: 16000000
+
+timer4:
+    frequency: 16000000
+
+timer5:
+    frequency: 16000000
+
+timer9:
+    frequency: 16000000
+
+timer10:
+    frequency: 16000000
+
+timer11:
+    frequency: 16000000
+
+// TIM1 shares three interrupt lines. Combine the inputs so clearing one
+// timer's flag preserves a pending interrupt from the other source.
+tim1BrkTim9: Miscellaneous.CombinedInput @ none
+    numberOfInputs: 2
+    -> nvic@24
+tim1UpTim10: Miscellaneous.CombinedInput @ none
+    numberOfInputs: 2
+    -> nvic@25
+tim1TrgComTim11: Miscellaneous.CombinedInput @ none
+    numberOfInputs: 3
+    -> nvic@26
+
+timer1:
+    [BreakInterrupt, UpdateInterrupt, TriggerInterrupt, CommutationInterrupt] -> none
+timer1:
+    BreakInterrupt -> tim1BrkTim9@0
+    UpdateInterrupt -> tim1UpTim10@0
+    [TriggerInterrupt, CommutationInterrupt] -> tim1TrgComTim11@[0,1]
+timer9:
+    -> none
+timer9:
+    -> tim1BrkTim9@1
+timer10:
+    -> none
+timer10:
+    -> tim1UpTim10@1
+timer11:
+    -> none
+timer11:
+    -> tim1TrgComTim11@2
+
+dwt: Miscellaneous.DWT @ sysbus 0xE0001000
+    frequency: 16000000
+
+usart6: UART.STM32_UART @ sysbus <0x40011400, +0x100>
+    -> nvic@71
+
+spi4: SPI.STM32SPI @ sysbus 0x40013400
+    series: STM32Series.F4
+    IRQ -> nvic@84
+
+spi5: SPI.STM32SPI @ sysbus 0x40015000
+    series: STM32Series.F4
+    IRQ -> nvic@85
+
+adc1: Analog.STM32_ADC @ sysbus <0x40012000, +0x100>
+    IRQ -> nvic@18
+
+sdio: SD.STM32FSDMMC @ sysbus 0x40012C00
+    IRQ -> nvic@49
+    DMAReceive -> dma2@3
+
+usbFS: USB.DesignWare_USB_OTG @ sysbus 0x50000000
+    IRQ -> nvic@67
+
+syscfg: Miscellaneous.STM32_SYSCFG @ sysbus 0x40013800
+    [0-15] -> exti@[0-15]
+
+// Replace inherited pin routes, including timer inputs connected to unbonded
+// pins or absent timers. D/E have register blocks but no UFQFPN48 pads.
+gpioPortA:
+    [0-15] -> none
+gpioPortA:
+    0 -> syscfg#0@0 | timer2@0 | timer5@0
+    1 -> syscfg#0@1 | timer2@1 | timer5@1
+    2 -> syscfg#0@2 | timer2@2 | timer5@2 | timer9@0
+    3 -> syscfg#0@3 | timer2@3 | timer5@3 | timer9@1
+    4 -> syscfg#0@4
+    5 -> syscfg#0@5 | timer2@0
+    6 -> syscfg#0@6 | timer3@0
+    7 -> syscfg#0@7 | timer1@0 | timer3@1
+    8 -> syscfg#0@8 | timer1@0
+    9 -> syscfg#0@9 | timer1@1
+    10 -> syscfg#0@10 | timer1@2
+    11 -> syscfg#0@11 | timer1@3
+    12 -> syscfg#0@12
+    13 -> syscfg#0@13
+    14 -> syscfg#0@14
+    15 -> syscfg#0@15 | timer2@0
+
+gpioPortB:
+    [0-15] -> none
+gpioPortB:
+    0 -> syscfg#1@0 | timer1@1 | timer3@2
+    1 -> syscfg#1@1 | timer1@2 | timer3@3
+    2 -> syscfg#1@2
+    3 -> syscfg#1@3 | timer2@1
+    4 -> syscfg#1@4 | timer3@0
+    5 -> syscfg#1@5 | timer3@1
+    6 -> syscfg#1@6 | timer4@0
+    7 -> syscfg#1@7 | timer4@1
+    8 -> syscfg#1@8 | timer4@2 | timer10@0
+    9 -> syscfg#1@9 | timer4@3 | timer11@0
+    10 -> syscfg#1@10 | timer2@2
+    12 -> syscfg#1@12
+    13 -> syscfg#1@13 | timer1@0
+    14 -> syscfg#1@14 | timer1@1
+    15 -> syscfg#1@15 | timer1@2
+
+gpioPortC:
+    [0-15] -> none
+gpioPortC:
+    13 -> syscfg#2@13
+    14 -> syscfg#2@14
+    15 -> syscfg#2@15
+
+gpioPortD:
+    [0-15] -> none
+gpioPortE:
+    [0-15] -> none
+gpioPortH:
+    [0-15] -> none
+gpioPortH:
+    0 -> syscfg#7@0
+    1 -> syscfg#7@1
+
+timer1:
+    [0-3] -> none
+timer1:
+    0 -> gpioPortA#8@1 | gpioPortA#7@1 | gpioPortB#13@1
+    1 -> gpioPortA#9@1 | gpioPortB#0@1 | gpioPortB#14@1
+    2 -> gpioPortA#10@1 | gpioPortB#1@1 | gpioPortB#15@1
+    3 -> gpioPortA#11@1
+
+timer2:
+    [0-3] -> none
+timer2:
+    0 -> gpioPortA#0@1 | gpioPortA#5@1 | gpioPortA#15@1
+    1 -> gpioPortA#1@1 | gpioPortB#3@1
+    2 -> gpioPortA#2@1 | gpioPortB#10@1
+    3 -> gpioPortA#3@1
+
+timer3:
+    [0-3] -> none
+timer3:
+    0 -> gpioPortA#6@2 | gpioPortB#4@2
+    1 -> gpioPortA#7@2 | gpioPortB#5@2
+    2 -> gpioPortB#0@2
+    3 -> gpioPortB#1@2
+
+timer4:
+    [0-3] -> none
+timer4:
+    0 -> gpioPortB#6@2
+    1 -> gpioPortB#7@2
+    2 -> gpioPortB#8@2
+    3 -> gpioPortB#9@2
+
+timer5:
+    [0-3] -> none
+timer5:
+    0 -> gpioPortA#0@2
+    1 -> gpioPortA#1@2
+    2 -> gpioPortA#2@2
+    3 -> gpioPortA#3@2
+
+timer9:
+    [0-1] -> none
+timer9:
+    0 -> gpioPortA#2@3
+    1 -> gpioPortA#3@3
+
+timer10:
+    0 -> none
+timer10:
+    0 -> gpioPortB#8@3
+
+timer11:
+    0 -> none
+timer11:
+    0 -> gpioPortB#9@3
+
+// External devices on Rocky. I2C devices attach to the controller directly;
+// pin-mux configuration, pull-ups and bus voltage are outside this simulation.
+imu: Sensors.MPU6050 @ i2c1 0x68
+    preinit:
+        include @sensors/MPU6050.cs
+
+UserButton: Miscellaneous.Button @ gpioPortA 0
+    invert: false
+    -> gpioPortA@0

@@ -14,9 +14,10 @@
 
 ### Features
 
-- Board PCB
-- Firmware
+- Board PCB (KiCad files)
+- Firmware + Simulation (by Renode STM32 replica)
 
 ```bash
-#insert build, run, cmd here
+#Launch Renode MCU simulator
+renode renode/rocky.resc
 ```
