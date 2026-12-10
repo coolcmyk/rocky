@@ -1,5 +1,7 @@
 # Rocky
 
+[![RockyProjectHailMaryphm](https://cdn3.emoji.gg/emojis/974195-rockyprojecthailmaryphm.png)](https://emoji.gg/emoji/974195-rockyprojecthailmaryphm)
+
 > Inspired by Rocky from Project Hail Mary, an Autonomous 4WD ground rover built with ROS 2, micro-ROS, and STM32F411CEUx.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
