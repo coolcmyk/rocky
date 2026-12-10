@@ -1,2 +1,9 @@
+:name: Rocky
+:description: stm32f411CEUx simulation + sensors on its dir.
+
 mach create "rocky"
 machine LoadPlatformDescription $ORIGIN/stm32f411CEUx.repl
+
+#TODO: Uncomment once the placeholder .elf is added
+#sysbus LoadELF @rocky.elf
+
