@@ -1,0 +1,7 @@
+// Rocky simulation wiring. Verify I2C1, AD0 and the PA0 button against the PCB.
+using "stm32f411CEUx.repl"
+using "sensors/MPU6050.repl"
+
+UserButton: Miscellaneous.Button @ gpioPortA 0
+    invert: false
+    -> gpioPortA@0

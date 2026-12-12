@@ -1,0 +1,6 @@
+// TDK InvenSense MPU-6050 on I2C1 with AD0 low (0x68).
+// Use 0x69 with AD0 high. WHO_AM_I is 0x68 in both cases.
+// Connect Interrupt to the MCU input when its PCB connection is known.
+imu: Sensors.MPU6050 @ i2c1 0x68
+    preinit:
+        include @sensors/MPU6050.cs
