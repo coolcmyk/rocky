@@ -4,6 +4,5 @@
 mach create "rocky"
 machine LoadPlatformDescription $ORIGIN/rocky.repl
 
-#TODO: Uncomment once the placeholder .elf is added
-#sysbus LoadELF @rocky.elf
+sysbus LoadELF @$ORIGIN/../firmware/build/firmware.elf
 
