@@ -1,0 +1,150 @@
+/* ================= Table Column Resizer ================= */
+
+/*
+ * The handle's box. It is a child of the table's wrapper (the anchor), not
+ * of the header cell, and it is centered on the column border: 12px wide,
+ * 6px on each side. Living in the wrapper keeps it on the border when
+ * content above the table expands or collapses, and keeps the next cell
+ * from covering the half that crosses the border.
+ */
+.table-column-resizer-anchor {
+	position: relative;
+}
+
+.table-column-resizer {
+	position: absolute;
+	width: 12px;
+	cursor: col-resize;
+	pointer-events: auto;
+	z-index: 40;
+	background: transparent;
+	/* Required for touch dragging: keeps the browser from claiming the gesture for scrolling. */
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+/* Short mark in the header only. The full-height line is a separate guide. */
+.table-column-resizer::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 2px;
+	height: 18px;
+	transform: translate(-50%, -50%);
+	border-radius: 1px;
+	background: var(--interactive-accent);
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+/* The header cell hosting a handle needs a positioning context.
+   Earlier columns sit above later ones so the half of the handle that
+   crosses the border is not covered by the next cell. */
+table[data-resizable] th {
+	position: relative;
+	z-index: 1;
+}
+
+table[data-resizable] th:nth-child(1) { z-index: 16; }
+table[data-resizable] th:nth-child(2) { z-index: 15; }
+table[data-resizable] th:nth-child(3) { z-index: 14; }
+table[data-resizable] th:nth-child(4) { z-index: 13; }
+table[data-resizable] th:nth-child(5) { z-index: 12; }
+table[data-resizable] th:nth-child(6) { z-index: 11; }
+table[data-resizable] th:nth-child(7) { z-index: 10; }
+table[data-resizable] th:nth-child(8) { z-index: 9; }
+table[data-resizable] th:nth-child(9) { z-index: 8; }
+table[data-resizable] th:nth-child(10) { z-index: 7; }
+table[data-resizable] th:nth-child(11) { z-index: 6; }
+table[data-resizable] th:nth-child(12) { z-index: 5; }
+table[data-resizable] th:nth-child(13) { z-index: 4; }
+table[data-resizable] th:nth-child(14) { z-index: 3; }
+table[data-resizable] th:nth-child(15) { z-index: 2; }
+
+/* Earlier columns stay above later ones, including while a header is hovered. */
+
+/* Hide the Live Preview selection wash for the duration of a drag. */
+body.table-resizing .cm-table-widget :is(th, td).is-selected::after {
+	display: none;
+}
+
+/*
+ * A sized table must not be squeezed back down by the widget or the reading
+ * view. These selectors outrank Obsidian's table and cell width rules in
+ * both Live Preview and reading view. The attribute is set only while a drag
+ * is active or saved widths are applied. max-content keeps a 50px column
+ * from rendering narrower than the minimum.
+ */
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-table-widget .table-column-resizer-anchor table[data-column-widths],
+.markdown-reading-view .markdown-rendered .table-column-resizer-anchor table[data-column-widths],
+.markdown-preview-view.markdown-rendered .table-column-resizer-anchor table[data-column-widths],
+.markdown-rendered .table-column-resizer-anchor.table-column-resizer-anchor table[data-column-widths] {
+	table-layout: fixed;
+	width: max-content;
+	max-width: none;
+}
+
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-table-widget table[data-column-widths] :is(col, th, td).table-column-width.table-column-width,
+.markdown-reading-view .markdown-rendered table[data-column-widths] :is(col, th, td).table-column-width.table-column-width,
+.markdown-preview-view.markdown-rendered table[data-column-widths] :is(col, th, td).table-column-width.table-column-width,
+.markdown-rendered .table-column-resizer-anchor table[data-column-widths] :is(col, th, td).table-column-width.table-column-width {
+	box-sizing: border-box;
+	width: var(--table-column-width);
+	min-width: var(--table-column-width);
+	max-width: var(--table-column-width);
+}
+
+/*
+ * Do not turn this into a scroll container. Obsidian's add-column button
+ * sits just past the table, and overflow-x: auto turns that into a scrollbar.
+ */
+.table-column-resizer-wrap {
+	max-width: 100%;
+}
+
+/* Let the handle stick out of the header without letting cell text spill. */
+.cm-table-widget table[data-resizable] th {
+	overflow: visible;
+}
+
+.cm-table-widget table[data-resizable] th .table-cell-wrapper {
+	overflow: hidden;
+}
+
+/* Reveal the short header mark on hover. It stays inside the header cell. */
+table[data-resizable] th:hover .table-column-resizer::after,
+.table-column-resizer:hover::after {
+	opacity: 1;
+}
+
+/*
+ * Drag guide. position:fixed and pointer-events:none so a table wrapper with
+ * overflow cannot clip it, and it does not shift layout or take the click.
+ * top, left, and height are set from the table's border box while dragging.
+ */
+.table-column-resizer-guide {
+	position: fixed;
+	width: 2px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: var(--interactive-accent);
+	pointer-events: none;
+	z-index: 100;
+}
+
+/* While dragging: keep the resize cursor everywhere and avoid selecting text. */
+body.table-resizing,
+body.table-resizing div,
+body.table-resizing span,
+body.table-resizing p,
+body.table-resizing table,
+body.table-resizing th,
+body.table-resizing td {
+	cursor: col-resize;
+	user-select: none;
+	-webkit-user-select: none;
+}
+

@@ -1,0 +1,23 @@
+{
+  "settings": {
+    "enabled": true,
+    "minColumnWidth": 50,
+    "maxColumnWidth": 500
+  },
+  "tableWidths": {
+    "kicad/Understanding firmware.md::1xpifay": {
+      "1": 162
+    }
+  },
+  "tableSlots": {
+    "kicad/Understanding firmware.md": [
+      "kicad/Understanding firmware.md::1xpifay"
+    ],
+    "kicad/Understanding lower-level world.md": [
+      "kicad/Understanding lower-level world.md::1xpifay"
+    ],
+    "notes/Understanding lower-level world.md": [
+      "notes/Understanding lower-level world.md::1xpifay"
+    ]
+  }
+}
